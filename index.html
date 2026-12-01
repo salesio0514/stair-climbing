@@ -1,150 +1,519 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta charset="utf-8">
+  <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#1769d2">
+
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="apple-mobile-web-app-title" content="계단 운동">
-  <meta name="description" content="계단 오르기 활동을 기록하고 통계를 확인하는 개인용 운동 기록 앱">
+  <meta name="apple-mobile-web-app-title" content="계단 트레이닝">
+
+  <meta name="description" content="쇼트트랙 생활체육을 위한 계단 하체 트레이닝 기록 및 분석 앱">
+
   <link rel="manifest" href="./manifest.json">
   <link rel="apple-touch-icon" href="./icons/icon-192.png">
   <link rel="stylesheet" href="./style.css">
-  <title>계단 오르기 운동 프로젝트</title>
+
+  <title>계단 트레이닝</title>
 </head>
+
 <body>
+
+  <!-- 상단 헤더 -->
   <header class="topbar">
     <div class="brand-mark">S</div>
     <div>
-      <p class="eyebrow">STAIR CLIMBING · ACTIVITY LOG</p>
-      <h1>계단 오르기 운동 프로젝트</h1>
+      <p class="eyebrow">STAIR TRAINING · SHORT TRACK</p>
+      <h1>계단 트레이닝</h1>
     </div>
   </header>
 
   <main>
+
+    <!-- ==================== 홈 ==================== -->
     <section id="home" class="page active" aria-labelledby="home-title">
+
       <h2 id="home-title" class="section-title">홈</h2>
+
+      <!-- 누적 운동 현황 -->
       <div class="hero-card">
-        <div class="hero-label">누적 높이</div>
-        <div class="hero-number"><span id="totalHeight">000</span><small>m</small></div>
-        <div class="hero-sub">지금까지 <strong id="totalFloors">000</strong>층</div>
+        <div class="hero-label">누적 상승 높이</div>
+
+        <div class="hero-number">
+          <span id="totalHeight">000</span>
+          <small>m</small>
+        </div>
+
+        <div class="hero-sub">
+          지금까지 <strong id="totalFloors">000</strong>층 상승
+        </div>
+
         <div class="streak-row">
-          <div><strong id="currentStreak">0</strong><span>연속 일</span></div>
+          <div>
+            <strong id="currentStreak">0</strong>
+            <span>연속 운동일</span>
+          </div>
+
           <div class="streak-divider"></div>
-          <div><strong id="bestStreak">0</strong><span>최고 일</span></div>
+
+          <div>
+            <strong id="bestStreak">0</strong>
+            <span>최고 연속일</span>
+          </div>
         </div>
       </div>
 
-      <div class="section-heading"><h3>오늘의 활동</h3><span class="date-chip" id="todayDate"></span></div>
+      <!-- 오늘의 활동 -->
+      <div class="section-heading">
+        <h3>오늘의 활동</h3>
+        <span class="date-chip" id="todayDate"></span>
+      </div>
+
       <div class="metric-card">
-        <div class="metric-number"><span id="todaySteps">000</span><small>계단</small></div>
-        <p>오늘의 계단</p>
+        <div class="metric-number">
+          <span id="todaySteps">000</span>
+          <small>계단</small>
+        </div>
+        <p>오늘 상승 계단 수</p>
       </div>
 
-      <form id="activityForm" class="form-card">
-        <h3>운동 기록 입력</h3>
-        <div class="field-grid two">
-          <label>운동구간 시작층
-            <input id="startFloor" type="number" min="1" step="1" value="1" required>
-          </label>
-          <label>운동구간 종료층
-            <input id="endFloor" type="number" min="1" step="1" value="10" required>
-          </label>
-          <label>1층당 계단 개수
-            <input id="stepsPerFloor" type="number" min="1" step="1" value="18" required>
-          </label>
-          <label>층간 높이 (m)
-            <input id="heightPerFloor" type="number" min="0.1" step="0.1" value="3" required>
-          </label>
-          <label>왕복 횟수
-            <input id="roundTrips" type="number" min="1" step="1" value="1" required>
-          </label>
-          <label>운동 날짜
-            <input id="activityDate" type="date" required>
-          </label>
+      <!-- 운동 시작 및 스톱워치 -->
+      <section class="workout-card">
+
+        <h3>운동 관리</h3>
+
+        <!-- 사전 설정 -->
+        <div id="setupPanel">
+
+          <p class="form-note">
+            운동을 시작하기 전에 첫 측정 방향을 선택하십시오.
+          </p>
+
+          <div class="direction-select">
+
+            <label>
+              <input
+                type="radio"
+                name="firstDirection"
+                value="up"
+                checked
+              >
+              <span>상승 먼저</span>
+            </label>
+
+            <label>
+              <input
+                type="radio"
+                name="firstDirection"
+                value="down"
+              >
+              <span>하강 먼저</span>
+            </label>
+
+          </div>
+
+          <button
+            id="startWorkout"
+            class="primary-button"
+            type="button"
+          >
+            운동 시작
+          </button>
+
         </div>
-        <div class="field-grid time-grid">
-          <label>소요 시간 (분)
-            <input id="durationMin" type="number" min="0" max="999" value="5" required>
-          </label>
-          <label>초
-            <input id="durationSec" type="number" min="0" max="59" value="0" required>
-          </label>
-          <label>강도
-            <select id="intensity">
-              <option value="편안하게">편안하게</option>
-              <option value="보통" selected>보통</option>
-              <option value="빠르게">빠르게</option>
-            </select>
-          </label>
+
+        <!-- 스톱워치 -->
+        <div id="timerPanel" hidden>
+
+          <div class="timer-display" id="timerDisplay">
+            00:00.0
+          </div>
+
+          <div class="current-lap" id="currentLap">
+            상승 1회 대기
+          </div>
+
+          <div class="lap-buttons">
+
+            <button
+              id="lapButton"
+              class="primary-button"
+              type="button"
+            >
+              상승 1회 랩 기록
+            </button>
+
+            <button
+              id="pauseWorkout"
+              class="secondary-button"
+              type="button"
+            >
+              운동 정지
+            </button>
+
+          </div>
+
+          <!-- 정지 상태 -->
+          <div id="pauseControls" hidden>
+
+            <button
+              id="resumeWorkout"
+              class="primary-button"
+              type="button"
+            >
+              운동 재개
+            </button>
+
+            <button
+              id="finishWorkout"
+              class="secondary-button"
+              type="button"
+            >
+              운동 마감
+            </button>
+
+          </div>
+
+          <!-- 랩 기록 -->
+          <div class="lap-list">
+
+            <h4>랩 기록</h4>
+
+            <div id="lapList"></div>
+
+          </div>
+
         </div>
-        <label class="full-label">메모
-          <textarea id="memo" rows="3" maxlength="300" placeholder="운동 상태나 특이사항을 기록하세요."></textarea>
-        </label>
-        <div class="calculation-preview">
-          <div><span>예상 계단 수</span><strong id="previewSteps">162</strong></div>
-          <div><span>예상 상승 높이</span><strong id="previewHeight">27.0m</strong></div>
+
+        <!-- 최종 설정 및 통계 -->
+        <div id="finalPanel" hidden>
+
+          <h3>최종 설정</h3>
+
+          <p class="form-note">
+            운동을 마친 뒤 운동 구간과 세부 정보를 입력하십시오.
+          </p>
+
+          <div class="field-grid two">
+
+            <label>
+              운동구간 시작층
+              <input
+                id="startFloor"
+                type="number"
+                min="1"
+                step="1"
+                value="1"
+              >
+            </label>
+
+            <label>
+              운동구간 종료층
+              <input
+                id="endFloor"
+                type="number"
+                min="1"
+                step="1"
+                value="11"
+              >
+            </label>
+
+            <label>
+              층간 높이(m)
+              <input
+                id="heightPerFloor"
+                type="number"
+                min="0.1"
+                step="0.1"
+                value="2.5"
+              >
+            </label>
+
+            <label>
+              1층당 계단 수
+              <input
+                id="stepsPerFloor"
+                type="number"
+                min="1"
+                step="1"
+                value="14"
+              >
+            </label>
+
+            <label>
+              운동 강도
+              <select id="intensity">
+                <option value="편안하게">편안하게</option>
+                <option value="보통" selected>보통</option>
+                <option value="빠르게">빠르게</option>
+              </select>
+            </label>
+
+            <label>
+              운동 날짜
+              <input
+                id="activityDate"
+                type="date"
+              >
+            </label>
+
+          </div>
+
+          <label class="full-label">
+            메모
+            <textarea
+              id="memo"
+              rows="3"
+              maxlength="300"
+              placeholder="운동 컨디션, 하체 피로도, 특이사항 등을 기록하세요."
+            ></textarea>
+          </label>
+
+          <!-- 최종 통계 -->
+          <div class="section-heading">
+            <h3>최종 통계 미리보기</h3>
+          </div>
+
+          <div id="finalStats" class="final-stats"></div>
+
+          <button
+            id="saveWorkout"
+            class="primary-button"
+            type="button"
+          >
+            이 내용으로 기록 추가
+          </button>
+
+          <button
+            id="cancelFinal"
+            class="secondary-button"
+            type="button"
+          >
+            취소
+          </button>
+
         </div>
-        <button class="primary-button" type="submit">기록하기</button>
-        <p class="form-note">왕복 1회는 설정한 층 구간을 올라갔다가 내려오는 것으로 계산합니다. 상승 높이와 계단 수는 오르기 기준으로 집계합니다.</p>
-      </form>
+
+      </section>
+
+      <!-- 쇼트트랙 트레이닝 안내 -->
+      <section class="panel training-guide">
+
+        <h3>트레이닝 안내</h3>
+
+        <div class="progress-line">
+          <span>상승 구간</span>
+          <strong>하체 근력 및 추진력</strong>
+        </div>
+
+        <div class="progress-line">
+          <span>하강 구간</span>
+          <strong>이동 제어 및 회복</strong>
+        </div>
+
+        <div class="progress-line">
+          <span>반복 구간</span>
+          <strong>페이스 유지 능력</strong>
+        </div>
+
+        <p class="form-note">
+          쇼트트랙 보조운동을 목적으로 하되,
+          하강 시에는 속도보다 안정적인 발 디딤과 자세를 우선하십시오.
+        </p>
+
+      </section>
+
     </section>
 
-    <section id="records" class="page" aria-labelledby="records-title">
-      <h2 id="records-title" class="section-title">기록</h2>
+
+    <!-- ==================== 기록 ==================== -->
+    <section
+      id="records"
+      class="page"
+      aria-labelledby="records-title"
+    >
+
+      <h2 id="records-title" class="section-title">운동 기록</h2>
+
       <div class="toolbar">
-        <label class="month-select-label">기록 월 <input type="month" id="recordMonth"></label>
-        <button id="exportBtn" class="secondary-button" type="button">내보내기</button>
+
+        <label class="month-select-label">
+          기록 월
+          <input type="month" id="recordMonth">
+        </label>
+
+        <button
+          id="exportBtn"
+          class="secondary-button"
+          type="button"
+        >
+          데이터 내보내기
+        </button>
+
       </div>
+
       <div id="recordList" class="record-list"></div>
-      <p id="emptyRecords" class="empty-state">아직 기록이 없습니다. 홈에서 첫 운동을 기록해 보세요.</p>
+
+      <p id="emptyRecords" class="empty-state">
+        아직 운동 기록이 없습니다.
+        홈에서 첫 운동을 시작해 보십시오.
+      </p>
+
     </section>
 
-    <section id="stats" class="page" aria-labelledby="stats-title">
-      <h2 id="stats-title" class="section-title">통계</h2>
+
+    <!-- ==================== 통계 ==================== -->
+    <section
+      id="stats"
+      class="page"
+      aria-labelledby="stats-title"
+    >
+
+      <h2 id="stats-title" class="section-title">운동 통계</h2>
+
+      <!-- 월별 이동 -->
       <div class="month-nav">
-        <button id="prevMonth" aria-label="이전 달">‹</button>
+
+        <button id="prevMonth" aria-label="이전 달">
+          ‹
+        </button>
+
         <h3 id="statsMonth">0000년 00월</h3>
-        <button id="nextMonth" aria-label="다음 달">›</button>
+
+        <button id="nextMonth" aria-label="다음 달">
+          ›
+        </button>
+
       </div>
+
+      <!-- 월간 통계 -->
       <div class="stats-grid">
-        <div class="stat-card"><span>합계</span><strong id="monthTotal">000</strong></div>
-        <div class="stat-card"><span>일평균</span><strong id="dailyAverage">000.000</strong></div>
-        <div class="stat-card"><span>최대</span><strong id="monthMax">000</strong></div>
-        <div class="stat-card"><span>누적</span><strong id="allTotal">000</strong></div>
+
+        <div class="stat-card">
+          <span>월간 상승 계단</span>
+          <strong id="monthTotal">000</strong>
+        </div>
+
+        <div class="stat-card">
+          <span>운동일 평균</span>
+          <strong id="dailyAverage">000.0</strong>
+        </div>
+
+        <div class="stat-card">
+          <span>일일 최대</span>
+          <strong id="monthMax">000</strong>
+        </div>
+
+        <div class="stat-card">
+          <span>누적 상승 계단</span>
+          <strong id="allTotal">000</strong>
+        </div>
+
       </div>
+
+      <!-- 활동 요약 -->
       <div class="panel">
-        <div class="panel-heading"><h3>활동 요약 잔디</h3><span class="muted">활동량이 많을수록 진하게 표시</span></div>
+
+        <div class="panel-heading">
+          <h3>활동 요약 잔디</h3>
+          <span class="muted">활동량이 많을수록 진하게 표시</span>
+        </div>
+
         <div id="heatmap" class="heatmap"></div>
-        <div class="heat-legend"><span>적음</span><i></i><i></i><i></i><i></i><span>많음</span></div>
+
+        <div class="heat-legend">
+          <span>적음</span>
+          <i></i>
+          <i></i>
+          <i></i>
+          <i></i>
+          <span>많음</span>
+        </div>
+
       </div>
+
+      <!-- 요일별 평균 -->
       <div class="panel">
+
         <h3>요일별 평균</h3>
+
         <div id="weekdayChart" class="weekday-chart"></div>
+
       </div>
-      <div class="panel calories-panel">
-        <h3>소모 칼로리</h3>
-        <div class="calorie-row"><span>오늘</span><strong id="calToday">000.00<small>kcal</small></strong></div>
-        <div class="calorie-row"><span>이번 주</span><strong id="calWeek">000.00<small>kcal</small></strong></div>
-        <div class="calorie-row"><span>이번 달</span><strong id="calMonth">000.00<small>kcal</small></strong></div>
-        <p class="form-note">칼로리는 계단 수를 기준으로 한 참고용 추정치(계단 1개당 약 0.11kcal)이며 실제 소모량과 차이가 있습니다.</p>
-      </div>
+
+      <!-- 누적 현황 -->
       <div class="panel">
-        <h3>누적 현황</h3>
-        <div class="progress-line"><span>누적 상승 높이</span><strong id="statsHeight">0m</strong></div>
-        <div class="progress-line"><span>누적 상승 층수</span><strong id="statsFloors">0층</strong></div>
-        <div class="progress-line"><span>총 운동 시간</span><strong id="statsDuration">0분 0초</strong></div>
+
+        <h3>누적 운동 현황</h3>
+
+        <div class="progress-line">
+          <span>누적 상승 높이</span>
+          <strong id="statsHeight">0m</strong>
+        </div>
+
+        <div class="progress-line">
+          <span>누적 상승 층수</span>
+          <strong id="statsFloors">0층</strong>
+        </div>
+
+        <div class="progress-line">
+          <span>총 운동 시간</span>
+          <strong id="statsDuration">0분 0초</strong>
+        </div>
+
       </div>
+
     </section>
+
   </main>
 
+
+  <!-- ==================== 하단 탭 ==================== -->
   <nav class="tabbar" aria-label="주요 메뉴">
-    <button class="tab active" data-tab="home"><span class="tab-icon">⌂</span><span>홈</span></button>
-    <button class="tab" data-tab="records"><span class="tab-icon">▤</span><span>기록</span></button>
-    <button class="tab" data-tab="stats"><span class="tab-icon">▥</span><span>통계</span></button>
+
+    <button
+      class="tab active"
+      data-tab="home"
+      type="button"
+    >
+      <span class="tab-icon">⌂</span>
+      <span>홈</span>
+    </button>
+
+    <button
+      class="tab"
+      data-tab="records"
+      type="button"
+    >
+      <span class="tab-icon">▤</span>
+      <span>기록</span>
+    </button>
+
+    <button
+      class="tab"
+      data-tab="stats"
+      type="button"
+    >
+      <span class="tab-icon">▥</span>
+      <span>통계</span>
+    </button>
+
   </nav>
-  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+
+  <!-- 알림 -->
+  <div
+    id="toast"
+    class="toast"
+    role="status"
+    aria-live="polite"
+  ></div>
+
+
+  <!-- JavaScript -->
   <script src="./script.js"></script>
+
 </body>
 </html>
