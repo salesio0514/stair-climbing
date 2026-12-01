@@ -471,36 +471,41 @@
 
 
   <!-- ==================== 하단 탭 ==================== -->
-  <nav class="tabbar" aria-label="주요 메뉴">
 
-    <button
-      class="tab active"
-      data-tab="home"
-      type="button"
-    >
-      <span class="tab-icon">⌂</span>
-      <span>홈</span>
-    </button>
+<nav class="tabbar" aria-label="주요 메뉴">
+  <button class="tab active" data-tab="home" aria-label="홈">
+    <span class="tab-icon">
+      <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M5 29L32 7L59 29" stroke="#1769D2" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M11 25V53C11 56 13 58 16 58H26V39H38V58H48C51 58 53 56 53 53V25" stroke="#1769D2" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </span>
+    <span>홈</span>
+  </button>
 
-    <button
-      class="tab"
-      data-tab="records"
-      type="button"
-    >
-      <span class="tab-icon">▤</span>
-      <span>기록</span>
-    </button>
+  <button class="tab" data-tab="records" aria-label="기록">
+    <span class="tab-icon">
+      <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M39 8H15C12 8 10 10 10 13V52C10 55 12 57 15 57H37" stroke="#1769D2" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M39 8V20H51" stroke="#1769D2" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M39 8L51 20" stroke="#1769D2" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M35 45L51 29L59 37L43 53L33 56L35 45Z" stroke="#1769D2" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </span>
+    <span>기록</span>
+  </button>
 
-    <button
-      class="tab"
-      data-tab="stats"
-      type="button"
-    >
-      <span class="tab-icon">▥</span>
-      <span>통계</span>
-    </button>
-
-  </nav>
+  <button class="tab" data-tab="stats" aria-label="통계">
+    <span class="tab-icon">
+      <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="7" y="37" width="12" height="21" rx="2" stroke="#1769D2" stroke-width="5"/>
+        <rect x="27" y="23" width="12" height="35" rx="2" stroke="#1769D2" stroke-width="5"/>
+        <rect x="47" y="7" width="12" height="51" rx="2" stroke="#1769D2" stroke-width="5"/>
+      </svg>
+    </span>
+    <span>통계</span>
+  </button>
+</nav>
 
 
   <!-- 알림 -->
