@@ -870,7 +870,7 @@ function renderHome() {
     Math.round(totalHeight).toLocaleString("ko-KR");
 
   $("totalFloors").textContent =
-    String(totalFloors).padStart(3, "0");
+    String(totalFloors);
 
   const streak = streakInfo();
 
@@ -880,7 +880,7 @@ function renderHome() {
   const today = dateRecords(localISO(new Date()));
 
   $("todaySteps").textContent =
-    String(sum(today, "upSteps")).padStart(3, "0");
+    String(sum(today, "upSteps"));
 }
 
 
