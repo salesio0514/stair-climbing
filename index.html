@@ -173,67 +173,78 @@
 </div>
 
 <!-- 스톱워치 -->
-        <div id="timerPanel" hidden>
+<div id="timerPanel" hidden>
 
-          <div class="timer-display" id="timerDisplay">
-            00:00.0
-          </div>
+  <div class="timer-display" id="timerDisplay">00:00.0</div>
 
-          <div class="current-lap" id="currentLap">
-            상승 1회 대기
-          </div>
+  <div class="current-lap" id="currentLap">
+    운동 구간을 선택하십시오.
+  </div>
 
-          <div class="lap-buttons">
+  <div class="field-grid two">
 
-            <button
-              id="lapButton"
-              class="primary-button"
-              type="button"
-            >
-              상승 1회 랩 기록
-            </button>
+    <label>
+      운동 장소
+      <select id="segmentLocation">
+        <option value="복도계단">복도계단</option>
+        <option value="중앙계단">중앙계단</option>
+        <option value="하단계단">하단계단</option>
+        <option value="복도">복도</option>
+        <option value="기타">기타</option>
+      </select>
+    </label>
 
-            <button
-              id="pauseWorkout"
-              class="secondary-button"
-              type="button"
-            >
-              운동 정지
-            </button>
+    <label>
+      운동 동작
+      <select id="segmentAction">
+        <option value="상승">상승</option>
+        <option value="하강">하강</option>
+        <option value="달리기">달리기</option>
+        <option value="점프">점프</option>
+        <option value="걷기">걷기</option>
+        <option value="휴식">휴식</option>
+        <option value="기타">기타</option>
+      </select>
+    </label>
 
-          </div>
+  </div>
 
-          <!-- 정지 상태 -->
-          <div id="pauseControls" hidden>
+  <label id="customSegmentLabel" hidden>
+    운동 구간명
+    <input
+      id="customSegmentName"
+      type="text"
+      maxlength="30"
+      placeholder="운동 장소 또는 동작 입력"
+    >
+  </label>
 
-            <button
-              id="resumeWorkout"
-              class="primary-button"
-              type="button"
-            >
-              운동 재개
-            </button>
+  <div class="lap-buttons">
+    <button id="lapButton" type="button">
+      랩 기록 및 다음 구간
+    </button>
 
-            <button
-              id="finishWorkout"
-              class="secondary-button"
-              type="button"
-            >
-              운동 마감
-            </button>
+    <button id="pauseWorkout" type="button">
+      운동 정지
+    </button>
+  </div>
 
-          </div>
+  <div id="pauseControls" hidden>
+    <button id="resumeWorkout" type="button">
+      운동 재개
+    </button>
 
-          <!-- 랩 기록 -->
-          <div class="lap-list">
+    <button id="finishWorkout" type="button">
+      운동 마감
+    </button>
+  </div>
 
-            <h4>랩 기록</h4>
+  <div class="lap-list">
+    <h4>구간별 랩 기록</h4>
+    <div id="lapList"></div>
+  </div>
 
-            <div id="lapList"></div>
-
-          </div>
-
-        </div>
+</div>
 
         <!-- 최종 설정 및 통계 -->
         <div id="finalPanel" hidden>
