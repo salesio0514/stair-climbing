@@ -3,6 +3,7 @@
 
 :root {
   color-scheme: light;
+
   --ink: #17243a;
   --muted: #7b8aa1;
   --blue: #2563eb;
@@ -45,7 +46,6 @@ textarea {
 
 button {
   cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
 }
 
 button:disabled {
@@ -114,6 +114,7 @@ button:disabled {
     opacity: .55;
     transform: translateY(5px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);
@@ -298,7 +299,7 @@ button:disabled {
   letter-spacing: 0;
 }
 
-/* ==================== 운동 카드 ==================== */
+/* ==================== 운동 관리 ==================== */
 
 .workout-card {
   margin: 17px 0;
@@ -320,122 +321,50 @@ button:disabled {
   line-height: 1.7;
 }
 
-/* ==================== 입력 공통 ==================== */
+/* 방향 선택 */
 
-.field-grid {
+.direction-select {
   display: grid;
-  gap: 12px;
-}
-
-.field-grid.two {
   grid-template-columns: 1fr 1fr;
-  margin-top: 17px;
-}
-
-.field-grid label,
-.full-label {
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-  color: #64748b;
-  font-size: 11px;
-  font-weight: 700;
-}
-
-.field-grid input,
-.field-grid select,
-.full-label input,
-.full-label select,
-.full-label textarea,
-.month-select-label input {
-  width: 100%;
-  min-width: 0;
-  min-height: 45px;
-  padding: 11px 12px;
-  border: 1px solid #e3eaf3;
-  border-radius: 12px;
-  outline: none;
-  background: #f9fbfe;
-  color: #1e2d43;
-  font-size: 14px;
-  font-weight: 600;
-  transition: border-color .18s, box-shadow .18s, background .18s;
-}
-
-.field-grid input:focus,
-.field-grid select:focus,
-.full-label input:focus,
-.full-label select:focus,
-.full-label textarea:focus,
-.month-select-label input:focus {
-  border-color: #79aaf4;
-  background: #fff;
-  box-shadow: 0 0 0 3px #2c72e91a;
-}
-
-.full-label {
-  margin-top: 14px;
-}
-
-.full-label textarea {
-  min-height: 78px;
-  resize: vertical;
-  font-weight: 500;
-}
-
-.full-label textarea::placeholder,
-.full-label input::placeholder {
-  color: #aab5c4;
-}
-
-/* ==================== MP3 음악 설정 ==================== */
-
-.music-controls {
-  display: flex;
-  flex-direction: column;
   gap: 10px;
-  margin-top: 12px;
-  padding: 14px;
-  border: 1px solid #e6edf7;
-  border-radius: 15px;
-  background: #f8faff;
+  margin: 17px 0;
 }
 
-.music-controls label {
+.direction-select label {
+  position: relative;
+  cursor: pointer;
+}
+
+.direction-select input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.direction-select span {
   display: flex;
   align-items: center;
-  gap: 8px;
-  color: #526783;
-  font-size: 12px;
-  font-weight: 650;
-}
-
-.music-controls input[type="checkbox"] {
-  width: 17px;
-  height: 17px;
-  accent-color: var(--blue);
-}
-
-.music-controls audio {
-  display: block;
-  width: 100%;
-  height: 40px;
-}
-
-#musicFile {
-  padding: 9px;
-  font-size: 11px;
-}
-
-#musicFile::file-selector-button {
-  margin-right: 9px;
-  padding: 7px 10px;
-  border: 0;
-  border-radius: 8px;
-  background: #e8f1ff;
-  color: #2864bd;
-  font-size: 10px;
+  justify-content: center;
+  min-height: 53px;
+  padding: 12px 8px;
+  border: 1px solid #e1e9f4;
+  border-radius: 14px;
+  background: #f8faff;
+  color: #718198;
+  font-size: 13px;
   font-weight: 750;
+  transition: .18s;
+}
+
+.direction-select input:checked + span {
+  border-color: #6ca2f3;
+  background: #edf4ff;
+  color: #245fc1;
+  box-shadow: inset 0 0 0 1px #6ca2f3;
+}
+
+.direction-select input:focus-visible + span {
+  outline: 3px solid #2563eb35;
 }
 
 /* ==================== 버튼 ==================== */
@@ -476,44 +405,10 @@ button:disabled {
 }
 
 #setupPanel .primary-button {
-  margin-top: 17px;
+  margin-top: 2px;
 }
 
-/* ==================== 카운트다운 ==================== */
-
-#countdownPanel {
-  padding: 30px 10px 20px;
-  text-align: center;
-}
-
-#countdownPanel p {
-  margin: 10px 0 22px;
-  color: #8291a6;
-  font-size: 13px;
-  font-weight: 600;
-}
-
-#countdownDisplay {
-  display: grid;
-  place-items: center;
-  width: 170px;
-  height: 170px;
-  margin: 15px auto;
-  border: 8px solid #e6efff;
-  border-radius: 50%;
-  background: linear-gradient(145deg, #f7faff, #eaf2ff);
-  color: #2563eb;
-  font-size: 76px;
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
-  box-shadow: 0 10px 30px #2563eb15;
-}
-
-#cancelCountdown {
-  min-width: 120px;
-}
-
-/* ==================== 운동 타이머 ==================== */
+/* ==================== 스톱워치 ==================== */
 
 #timerPanel {
   padding-top: 5px;
@@ -538,59 +433,19 @@ button:disabled {
   font-weight: 800;
 }
 
-/* 장소 및 동작 선택 */
-
-#timerPanel .field-grid {
-  margin-bottom: 15px;
-}
-
-#timerPanel .field-grid label {
-  gap: 8px;
-}
-
-#timerPanel select {
-  min-height: 49px;
-  font-size: 13px;
-}
-
-#customSegmentLabel {
-  margin-top: 10px;
-}
-
-#customSegmentName {
-  min-height: 47px;
-}
-
-/* 랩 및 정지 버튼 */
-
 .lap-buttons {
   display: grid;
-  grid-template-columns: 1.4fr 1fr;
+  grid-template-columns: 1fr 1fr;
   gap: 9px;
-  margin-top: 17px;
 }
 
-.lap-buttons button {
-  min-height: 55px;
+.lap-buttons .primary-button {
+  min-height: 57px;
 }
 
-#lapButton {
-  border: 0;
-  border-radius: 14px;
-  background: linear-gradient(100deg, #2563eb, #347ff0);
-  box-shadow: 0 7px 16px #2563eb25;
-  color: #fff;
+.lap-buttons .secondary-button {
+  min-height: 57px;
   font-size: 12px;
-  font-weight: 800;
-}
-
-#pauseWorkout {
-  border: 1px solid #dce7f5;
-  border-radius: 14px;
-  background: #f7faff;
-  color: #45678f;
-  font-size: 12px;
-  font-weight: 750;
 }
 
 #pauseControls {
@@ -600,26 +455,9 @@ button:disabled {
   margin-top: 10px;
 }
 
-#pauseControls button {
-  min-height: 49px;
-}
-
-#resumeWorkout {
-  border: 0;
-  border-radius: 13px;
-  background: #2563eb;
-  color: #fff;
-  font-size: 12px;
-  font-weight: 800;
-}
-
-#finishWorkout {
-  border: 1px solid #dce7f5;
-  border-radius: 13px;
-  background: #fff;
-  color: #526783;
-  font-size: 12px;
-  font-weight: 750;
+#pauseControls .primary-button,
+#pauseControls .secondary-button {
+  min-height: 48px;
 }
 
 /* ==================== 랩 기록 ==================== */
@@ -644,9 +482,9 @@ button:disabled {
 
 .lap-item {
   display: grid;
-  grid-template-columns: 38px minmax(0, 1fr) auto;
+  grid-template-columns: 42px 1fr auto;
   align-items: center;
-  gap: 9px;
+  gap: 10px;
   padding: 12px;
   border: 1px solid #edf1f6;
   border-radius: 12px;
@@ -660,11 +498,9 @@ button:disabled {
 }
 
 .lap-direction {
-  min-width: 0;
   color: #3f5879;
   font-size: 12px;
   font-weight: 750;
-  overflow-wrap: anywhere;
 }
 
 .lap-time {
@@ -684,12 +520,65 @@ button:disabled {
   margin: 12px 0 8px;
 }
 
-#finalPanel .field-grid {
-  margin-top: 15px;
+.field-grid {
+  display: grid;
+  gap: 12px;
 }
 
-#finalPanel .full-label {
+.field-grid.two {
+  grid-template-columns: 1fr 1fr;
+  margin-top: 17px;
+}
+
+.field-grid label,
+.full-label {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  color: #64748b;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.field-grid input,
+.field-grid select,
+.full-label textarea,
+.month-select-label input {
+  width: 100%;
+  min-width: 0;
+  min-height: 45px;
+  padding: 11px 12px;
+  border: 1px solid #e3eaf3;
+  border-radius: 12px;
+  outline: none;
+  background: #f9fbfe;
+  color: #1e2d43;
+  font-size: 14px;
+  font-weight: 600;
+  transition: border-color .18s, box-shadow .18s, background .18s;
+}
+
+.field-grid input:focus,
+.field-grid select:focus,
+.full-label textarea:focus,
+.month-select-label input:focus {
+  border-color: #79aaf4;
+  background: #fff;
+  box-shadow: 0 0 0 3px #2c72e91a;
+}
+
+.full-label {
   margin-top: 14px;
+}
+
+.full-label textarea {
+  min-height: 78px;
+  resize: vertical;
+  font-weight: 500;
+}
+
+.full-label textarea::placeholder {
+  color: #aab5c4;
 }
 
 /* ==================== 최종 통계 ==================== */
@@ -734,39 +623,6 @@ button:disabled {
 #cancelFinal {
   width: 100%;
   margin-top: 9px;
-}
-
-/* 최종 미리보기의 구간 목록 */
-
-.final-segment-list {
-  display: grid;
-  gap: 7px;
-  margin: 14px 0 18px;
-}
-
-.final-segment-item {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 11px 12px;
-  border: 1px solid #e8eef6;
-  border-radius: 11px;
-  background: #fafcff;
-  font-size: 11px;
-}
-
-.final-segment-item span {
-  color: #526783;
-  font-weight: 700;
-}
-
-.final-segment-item strong {
-  flex: none;
-  color: #2563eb;
-  font-size: 12px;
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
 }
 
 /* ==================== 트레이닝 안내 ==================== */
@@ -919,31 +775,6 @@ button:disabled {
   white-space: pre-wrap;
 }
 
-/* 저장된 운동의 구간 목록 */
-
-.record-segments {
-  display: grid;
-  gap: 6px;
-  margin-top: 13px;
-  padding-top: 12px;
-  border-top: 1px solid #f0f3f7;
-}
-
-.record-segment {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  color: #70819a;
-  font-size: 10px;
-}
-
-.record-segment strong {
-  color: #3b5f91;
-  font-size: 11px;
-  font-weight: 750;
-}
-
 .empty-state {
   padding: 54px 15px;
   text-align: center;
@@ -1009,7 +840,7 @@ button:disabled {
   font-variant-numeric: tabular-nums;
 }
 
-/* ==================== 활동 요약 잔디 ==================== */
+/* 활동 요약 잔디 */
 
 .heatmap {
   display: grid;
@@ -1078,7 +909,7 @@ button:disabled {
   background: #2469d7;
 }
 
-/* ==================== 요일별 평균 ==================== */
+/* 요일별 평균 */
 
 .weekday-chart {
   display: grid;
@@ -1127,9 +958,8 @@ button:disabled {
   right: 0;
   bottom: 0;
   left: 0;
-  display: flex;
-  align-items: center;
-  justify-content: space-around;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
   max-width: 760px;
   margin: auto;
   padding: 10px 18px calc(10px + env(safe-area-inset-bottom));
@@ -1143,49 +973,32 @@ button:disabled {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 5px;
-  min-width: 0;
-  padding: 8px 12px;
+  gap: 4px;
+  padding: 4px;
   border: 0;
   background: transparent;
-  color: #929ba8;
+  color: #9aa6b5;
   font-size: 10px;
-  font-weight: 500;
+  font-weight: 650;
 }
 
 .tab-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 27px;
-  height: 27px;
-}
-
-.tab-icon svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-}
-
-.tab > span:last-child {
-  font-size: 11px;
-  font-weight: 500;
-  line-height: 1.2;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 25px;
+  border-radius: 9px;
+  font-size: 19px;
+  line-height: 1;
 }
 
 .tab.active {
-  color: #1769d2;
+  color: #2563eb;
+  font-weight: 800;
 }
 
-.tab.active > span:last-child {
-  color: #1769d2;
-  font-weight: 700;
-}
-
-.tab:not(.active) .tab-icon svg {
-  opacity: .65;
+.tab.active .tab-icon {
+  background: #edf4ff;
 }
 
 /* ==================== 알림 ==================== */
@@ -1199,7 +1012,7 @@ button:disabled {
   padding: 11px 16px;
   border-radius: 30px;
   background: #172b45;
-  color: #fff;
+  color: white;
   font-size: 11px;
   font-weight: 650;
   white-space: nowrap;
@@ -1239,7 +1052,7 @@ button:disabled {
   }
 }
 
-@media (max-width: 380px) {
+@media (max-width: 360px) {
   .page {
     padding-inline: 14px;
   }
@@ -1276,22 +1089,9 @@ button:disabled {
   #pauseControls {
     grid-template-columns: 1fr;
   }
-
-  .record-stats {
-    grid-template-columns: repeat(2, 1fr);
-  }
-
-  .tab {
-    padding-inline: 7px;
-  }
 }
 
 /* ==================== 접근성 ==================== */
-
-:focus-visible {
-  outline: 3px solid #2563eb35;
-  outline-offset: 2px;
-}
 
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -1301,4 +1101,64 @@ button:disabled {
     animation-duration: .01ms !important;
     transition-duration: .01ms !important;
   }
+}
+
+
+/* 하단 탭 아이콘 - PSAT-ON 스타일 */
+.tabbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+}
+
+.tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-width: 0;
+  padding: 8px 12px;
+}
+
+/* SVG 아이콘 크기 및 정렬 */
+.tab-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 27px;
+  height: 27px;
+}
+
+.tab-icon svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* 탭 글자 */
+.tab > span:last-child {
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+/* 선택된 탭 */
+.tab.active {
+  color: #1769D2;
+}
+
+.tab.active > span:last-child {
+  color: #1769D2;
+  font-weight: 700;
+}
+
+/* 선택되지 않은 탭 */
+.tab:not(.active) {
+  color: #929BA8;
+}
+
+.tab:not(.active) .tab-icon svg {
+  opacity: 0.65;
 }
