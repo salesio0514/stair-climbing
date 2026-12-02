@@ -1,6 +1,6 @@
 
 /* =========================================================
-   계단 트레이닝
+   STAIR TRAINING
    Stair Training · Short Track
    ========================================================= */
 
@@ -13,7 +13,9 @@ let statsDate = new Date();
 
 let workout = null;
 let timerInterval = null;
+let countdownInterval = null;
 let toastTimeout = null;
+let musicObjectURL = null;
 
 const pad = n => String(n).padStart(2, "0");
 
@@ -27,15 +29,20 @@ const localISO = date =>
 
 function loadRecords() {
   try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    const saved = JSON.parse(
+      localStorage.getItem(STORAGE_KEY) || "[]"
+    );
 
     if (!Array.isArray(saved)) return [];
 
     return saved.map(record => {
-      // 과거 버전 기록 호환
       const oldSteps = Number(record.steps) || 0;
       const oldFloors = Number(record.floors) || 0;
       const oldHeight = Number(record.height) || 0;
+
+      const laps = Array.isArray(record.laps)
+        ? record.laps
+        : [];
 
       return {
         ...record,
@@ -56,14 +63,13 @@ function loadRecords() {
         downHeight: Number(record.downHeight) || 0,
 
         totalSteps: Number(record.totalSteps ?? oldSteps),
+        totalHeight: Number(record.totalHeight ?? oldHeight),
 
         upLaps: Number(record.upLaps) || 0,
         downLaps: Number(record.downLaps) || 0,
 
         roundTrips: Number(
-          record.roundTrips ??
-          record.trips ??
-          0
+          record.roundTrips ?? record.trips ?? 0
         ),
 
         duration: Number(record.duration) || 0,
@@ -71,7 +77,7 @@ function loadRecords() {
         upDuration: Number(record.upDuration) || 0,
         downDuration: Number(record.downDuration) || 0,
 
-        laps: Array.isArray(record.laps) ? record.laps : []
+        laps
       };
     });
 
@@ -82,12 +88,21 @@ function loadRecords() {
 }
 
 function saveRecords() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+  try {
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify(records)
+    );
+  } catch (error) {
+    console.error("기록 저장 오류:", error);
+    showToast("저장 공간이 부족하거나 저장할 수 없습니다.");
+  }
 }
 
 function sum(arr, key) {
   return arr.reduce(
-    (total, record) => total + (Number(record[key]) || 0),
+    (total, record) =>
+      total + (Number(record[key]) || 0),
     0
   );
 }
@@ -170,13 +185,183 @@ function dateRecords(date) {
 
 
 /* =========================================================
-   스톱워치 계산
+   MP3 음악 설정
+   ========================================================= */
+
+$("musicFile").addEventListener("change", event => {
+  const file = event.target.files?.[0];
+
+  if (!file) return;
+
+  if (
+    file.type !== "audio/mpeg" &&
+    !file.name.toLowerCase().endsWith(".mp3")
+  ) {
+    showToast("MP3 파일만 사용할 수 있습니다.");
+    event.target.value = "";
+    return;
+  }
+
+  if (musicObjectURL) {
+    URL.revokeObjectURL(musicObjectURL);
+  }
+
+  musicObjectURL = URL.createObjectURL(file);
+
+  $("workoutAudio").src = musicObjectURL;
+  $("workoutAudio").loop = $("musicRepeat").checked;
+
+  $("workoutAudio").load();
+
+  showToast("운동 음악을 등록했습니다.");
+});
+
+$("musicRepeat").addEventListener("change", () => {
+  $("workoutAudio").loop = $("musicRepeat").checked;
+});
+
+
+/* =========================================================
+   운동 음악 재생 및 정지
+   ========================================================= */
+
+function playWorkoutMusic() {
+  const audio = $("workoutAudio");
+
+  audio.loop = $("musicRepeat").checked;
+
+  if (!audio.src) return;
+
+  const playPromise = audio.play();
+
+  if (playPromise && typeof playPromise.catch === "function") {
+    playPromise.catch(error => {
+      console.warn("음악 자동 재생 제한:", error);
+      showToast("음악 재생 버튼을 눌러 음악을 시작하십시오.");
+    });
+  }
+}
+
+function pauseWorkoutMusic() {
+  $("workoutAudio").pause();
+}
+
+
+/* =========================================================
+   카운트다운
+   ========================================================= */
+
+function startCountdown() {
+  if (workout) {
+    showToast("진행 중인 운동이 있습니다.");
+    return;
+  }
+
+  const seconds = Number($("countdownSeconds").value) || 3;
+
+  $("setupPanel").hidden = true;
+  $("countdownPanel").hidden = false;
+  $("timerPanel").hidden = true;
+  $("finalPanel").hidden = true;
+
+  let remaining = seconds;
+
+  $("countdownDisplay").textContent = remaining;
+
+  // 사용자 동작 직후 음악 재생을 시도
+  playWorkoutMusic();
+
+  clearInterval(countdownInterval);
+
+  countdownInterval = setInterval(() => {
+    remaining--;
+
+    if (remaining > 0) {
+      $("countdownDisplay").textContent = remaining;
+      return;
+    }
+
+    clearInterval(countdownInterval);
+    countdownInterval = null;
+
+    $("countdownPanel").hidden = true;
+
+    beginWorkout();
+  }, 1000);
+}
+
+function cancelCountdown() {
+  clearInterval(countdownInterval);
+  countdownInterval = null;
+
+  pauseWorkoutMusic();
+
+  $("countdownPanel").hidden = true;
+  $("timerPanel").hidden = true;
+  $("finalPanel").hidden = true;
+  $("setupPanel").hidden = false;
+
+  showToast("운동 시작을 취소했습니다.");
+}
+
+$("startWorkout").addEventListener("click", startCountdown);
+
+$("cancelCountdown").addEventListener("click", cancelCountdown);
+
+
+/* =========================================================
+   운동 시작
+   ========================================================= */
+
+function beginWorkout() {
+  const now = performance.now();
+
+  workout = {
+    id: Date.now(),
+
+    startedAt: now,
+    lastLapAt: now,
+
+    pausedAt: null,
+    totalPausedMs: 0,
+
+    paused: false,
+
+    laps: [],
+
+    finishedDuration: 0
+  };
+
+  $("setupPanel").hidden = true;
+  $("countdownPanel").hidden = true;
+  $("timerPanel").hidden = false;
+  $("finalPanel").hidden = true;
+
+  $("lapList").innerHTML = "";
+
+  $("lapButton").disabled = false;
+  $("pauseWorkout").hidden = false;
+  $("pauseControls").hidden = true;
+
+  updateCustomSegmentField();
+  updateTimerDisplay();
+  startTimerDisplay();
+
+  showToast("운동 측정을 시작합니다.");
+}
+
+
+/* =========================================================
+   운동 시간 계산
    ========================================================= */
 
 function getElapsed(now = performance.now()) {
   if (!workout) return 0;
 
-  let elapsed = now - workout.startedAt - workout.totalPausedMs;
+  let elapsed =
+    now -
+    workout.startedAt -
+    workout.totalPausedMs;
 
   if (workout.paused && workout.pausedAt !== null) {
     elapsed -= now - workout.pausedAt;
@@ -185,16 +370,75 @@ function getElapsed(now = performance.now()) {
   return Math.max(0, elapsed / 1000);
 }
 
-function getNextLapLabel() {
-  if (!workout) return "";
+function getCurrentLapDuration(now = performance.now()) {
+  if (!workout) return 0;
 
-  const direction = workout.nextDirection;
-  const number = direction === "up"
-    ? workout.upCount + 1
-    : workout.downCount + 1;
+  const end = workout.paused
+    ? workout.pausedAt
+    : now;
 
-  return `${direction === "up" ? "상승" : "하강"} ${number}회`;
+  return Math.max(
+    0,
+    (end - workout.lastLapAt) / 1000
+  );
 }
+
+
+/* =========================================================
+   운동 구간 선택
+   ========================================================= */
+
+function getSelectedSegment() {
+  const location = $("segmentLocation").value;
+  const action = $("segmentAction").value;
+
+  const customName = $("customSegmentName").value.trim();
+
+  return {
+    location: location === "기타"
+      ? customName || "기타"
+      : location,
+
+    action: action === "기타"
+      ? customName || "기타"
+      : action,
+
+    locationType: location,
+    actionType: action
+  };
+}
+
+function updateCustomSegmentField() {
+  const isCustom =
+    $("segmentLocation").value === "기타" ||
+    $("segmentAction").value === "기타";
+
+  $("customSegmentLabel").hidden = !isCustom;
+
+  if (isCustom) {
+    $("customSegmentName").placeholder =
+      "장소 또는 동작을 직접 입력하십시오.";
+  }
+}
+
+$("segmentLocation").addEventListener(
+  "change",
+  updateCustomSegmentField
+);
+
+$("segmentAction").addEventListener(
+  "change",
+  updateCustomSegmentField
+);
+
+function getSegmentLabel(segment) {
+  return `${segment.location} · ${segment.action}`;
+}
+
+
+/* =========================================================
+   스톱워치 표시
+   ========================================================= */
 
 function updateTimerDisplay() {
   if (!workout) return;
@@ -202,13 +446,18 @@ function updateTimerDisplay() {
   $("timerDisplay").textContent =
     fmtDuration(getElapsed(), true);
 
+  if (workout.paused) {
+    $("currentLap").textContent = "운동 정지 중";
+    return;
+  }
+
+  const segment = getSelectedSegment();
+
   $("currentLap").textContent =
-    workout.paused
-      ? "운동 정지 중"
-      : `${getNextLapLabel()} 측정 중`;
+    `${getSegmentLabel(segment)} 측정 중`;
 
   $("lapButton").textContent =
-    `${getNextLapLabel()} 랩 기록`;
+    "랩 기록 및 다음 구간";
 }
 
 function startTimerDisplay() {
@@ -228,62 +477,6 @@ function stopTimerDisplay() {
 
 
 /* =========================================================
-   운동 시작
-   ========================================================= */
-
-$("startWorkout").addEventListener("click", () => {
-  if (workout) {
-    showToast("진행 중인 운동이 있습니다.");
-    return;
-  }
-
-  const selected = document.querySelector(
-    'input[name="firstDirection"]:checked'
-  );
-
-  const firstDirection = selected?.value || "up";
-
-  const now = performance.now();
-
-  workout = {
-    id: Date.now(),
-
-    firstDirection,
-    nextDirection: firstDirection,
-
-    startedAt: now,
-    lastLapAt: now,
-
-    pausedAt: null,
-    totalPausedMs: 0,
-
-    paused: false,
-
-    laps: [],
-
-    upCount: 0,
-    downCount: 0,
-
-    upDuration: 0,
-    downDuration: 0,
-
-    finishedDuration: 0
-  };
-
-  $("setupPanel").hidden = true;
-  $("timerPanel").hidden = false;
-  $("finalPanel").hidden = true;
-
-  $("lapList").innerHTML = "";
-
-  updateTimerDisplay();
-  startTimerDisplay();
-
-  showToast("운동 측정을 시작합니다.");
-});
-
-
-/* =========================================================
    랩 기록
    ========================================================= */
 
@@ -298,39 +491,42 @@ function recordLap() {
   );
 
   if (duration < 0.1) {
-    showToast("조금 더 이동한 후 기록하십시오.");
+    showToast("조금 더 운동한 후 기록하십시오.");
     return;
   }
 
-  const direction = workout.nextDirection;
+  const segment = getSelectedSegment();
 
-  const number = direction === "up"
-    ? workout.upCount + 1
-    : workout.downCount + 1;
+  if (
+    (segment.locationType === "기타" ||
+      segment.actionType === "기타") &&
+    !$("customSegmentName").value.trim()
+  ) {
+    showToast("직접 입력할 구간명을 입력하십시오.");
+    $("customSegmentName").focus();
+    return;
+  }
 
   const lap = {
     number: workout.laps.length + 1,
-    direction,
-    directionNumber: number,
+
+    location: segment.location,
+    action: segment.action,
+
+    locationType: segment.locationType,
+    actionType: segment.actionType,
+
     duration
   };
 
   workout.laps.push(lap);
 
-  if (direction === "up") {
-    workout.upCount++;
-    workout.upDuration += duration;
-    workout.nextDirection = "down";
-  } else {
-    workout.downCount++;
-    workout.downDuration += duration;
-    workout.nextDirection = "up";
-  }
-
   workout.lastLapAt = now;
 
   renderLapList();
   updateTimerDisplay();
+
+  showToast(`${getSegmentLabel(segment)} 기록 완료`);
 }
 
 $("lapButton").addEventListener("click", recordLap);
@@ -345,30 +541,34 @@ function renderLapList() {
 
   const list = $("lapList");
 
-  list.innerHTML = workout.laps.map(lap => `
-    <div class="lap-item">
-      <span class="lap-number">
-        ${lap.number}번
-      </span>
-
-      <span class="lap-direction">
-        ${lap.direction === "up" ? "상승" : "하강"}
-        ${lap.directionNumber}회
-      </span>
-
-      <strong class="lap-time">
-        ${fmtDuration(lap.duration, true)}
-      </strong>
-    </div>
-  `).join("");
-
   if (workout.laps.length === 0) {
     list.innerHTML = `
       <p class="form-note">
         아직 기록된 랩이 없습니다.
       </p>
     `;
+    return;
   }
+
+  list.innerHTML = workout.laps.map(lap => `
+    <div class="lap-item">
+
+      <span class="lap-number">
+        ${lap.number}번
+      </span>
+
+      <span class="lap-direction">
+        ${escapeHTML(lap.location || "기타")}
+        ·
+        ${escapeHTML(lap.action || "기타")}
+      </span>
+
+      <strong class="lap-time">
+        ${fmtDuration(lap.duration, true)}
+      </strong>
+
+    </div>
+  `).join("");
 }
 
 
@@ -383,6 +583,7 @@ $("pauseWorkout").addEventListener("click", () => {
   workout.pausedAt = performance.now();
 
   stopTimerDisplay();
+  pauseWorkoutMusic();
 
   $("lapButton").disabled = true;
   $("pauseWorkout").hidden = true;
@@ -402,7 +603,7 @@ $("resumeWorkout").addEventListener("click", () => {
 
   workout.totalPausedMs += pauseDuration;
 
-  // 일시정지 시간은 다음 랩 시간에도 포함하지 않음
+  // 일시정지 시간은 구간 시간에 포함하지 않음
   workout.lastLapAt += pauseDuration;
 
   workout.pausedAt = null;
@@ -412,6 +613,8 @@ $("resumeWorkout").addEventListener("click", () => {
   $("pauseControls").hidden = true;
   $("pauseWorkout").hidden = false;
 
+  playWorkoutMusic();
+
   updateTimerDisplay();
   startTimerDisplay();
 
@@ -420,46 +623,45 @@ $("resumeWorkout").addEventListener("click", () => {
 
 
 /* =========================================================
-   운동 마감 및 최종 설정
+   운동 마감
    ========================================================= */
 
 $("finishWorkout").addEventListener("click", () => {
   if (!workout || !workout.paused) return;
 
-  const now = performance.now();
+  const remaining = getCurrentLapDuration();
 
-  const remaining = Math.max(
-    0,
-    (now - workout.lastLapAt) / 1000
-  );
-
-  // 마지막 랩 버튼을 누르지 않은 구간도 자동 기록
+  // 마지막으로 기록하지 않은 구간도 저장할 수 있도록 추가
   if (remaining >= 0.1) {
-    const direction = workout.nextDirection;
+    const segment = getSelectedSegment();
 
-    const number = direction === "up"
-      ? workout.upCount + 1
-      : workout.downCount + 1;
+    if (
+      (segment.locationType === "기타" ||
+        segment.actionType === "기타") &&
+      !$("customSegmentName").value.trim()
+    ) {
+      showToast("직접 입력할 구간명을 입력하십시오.");
+      $("customSegmentName").focus();
+      return;
+    }
 
     workout.laps.push({
       number: workout.laps.length + 1,
-      direction,
-      directionNumber: number,
+
+      location: segment.location,
+      action: segment.action,
+
+      locationType: segment.locationType,
+      actionType: segment.actionType,
+
       duration: remaining
     });
-
-    if (direction === "up") {
-      workout.upCount++;
-      workout.upDuration += remaining;
-    } else {
-      workout.downCount++;
-      workout.downDuration += remaining;
-    }
   }
 
   workout.finishedDuration = getElapsed();
 
   stopTimerDisplay();
+  pauseWorkoutMusic();
 
   renderLapList();
   updateFinalPreview();
@@ -474,7 +676,7 @@ $("finishWorkout").addEventListener("click", () => {
 
 
 /* =========================================================
-   최종 통계 계산
+   구간 유형별 통계 계산
    ========================================================= */
 
 function calculateWorkout() {
@@ -498,11 +700,28 @@ function calculateWorkout() {
 
   if (!valid) return null;
 
-  const upLaps = workout.upCount;
-  const downLaps = workout.downCount;
+  const laps = workout.laps.map(lap => ({ ...lap }));
 
-  const upFloors = floorDistance * upLaps;
-  const downFloors = floorDistance * downLaps;
+  const upLaps = laps.filter(
+    lap => lap.action === "상승"
+  );
+
+  const downLaps = laps.filter(
+    lap => lap.action === "하강"
+  );
+
+  const upDuration = upLaps.reduce(
+    (total, lap) => total + lap.duration,
+    0
+  );
+
+  const downDuration = downLaps.reduce(
+    (total, lap) => total + lap.duration,
+    0
+  );
+
+  const upFloors = floorDistance * upLaps.length;
+  const downFloors = floorDistance * downLaps.length;
 
   const upSteps = upFloors * stepsPerFloor;
   const downSteps = downFloors * stepsPerFloor;
@@ -513,12 +732,12 @@ function calculateWorkout() {
   const totalSteps = upSteps + downSteps;
   const totalHeight = upHeight + downHeight;
 
-  const roundTrips = Math.min(upLaps, downLaps);
-
   const duration = workout.finishedDuration;
 
-  const upDuration = workout.upDuration;
-  const downDuration = workout.downDuration;
+  const otherDuration = Math.max(
+    0,
+    duration - upDuration - downDuration
+  );
 
   const avgSpeed = duration > 0
     ? totalSteps / (duration / 60)
@@ -532,17 +751,34 @@ function calculateWorkout() {
     ? downSteps / (downDuration / 60)
     : 0;
 
-  const roundTripPace = roundTrips > 0
-    ? duration / roundTrips
+  const roundTrips = Math.min(
+    upLaps.length,
+    downLaps.length
+  );
+
+  const upPace = upLaps.length
+    ? upDuration / upLaps.length
     : 0;
 
-  const upPace = upLaps > 0
-    ? upDuration / upLaps
+  const downPace = downLaps.length
+    ? downDuration / downLaps.length
     : 0;
 
-  const downPace = downLaps > 0
-    ? downDuration / downLaps
-    : 0;
+  const actionSummary = {};
+
+  laps.forEach(lap => {
+    const key = lap.action || "기타";
+
+    if (!actionSummary[key]) {
+      actionSummary[key] = {
+        count: 0,
+        duration: 0
+      };
+    }
+
+    actionSummary[key].count++;
+    actionSummary[key].duration += lap.duration;
+  });
 
   return {
     start,
@@ -552,8 +788,8 @@ function calculateWorkout() {
     stepsPerFloor,
     heightPerFloor,
 
-    upLaps,
-    downLaps,
+    upLaps: upLaps.length,
+    downLaps: downLaps.length,
     roundTrips,
 
     upFloors,
@@ -570,16 +806,17 @@ function calculateWorkout() {
     duration,
     upDuration,
     downDuration,
+    otherDuration,
 
     avgSpeed,
     upSpeed,
     downSpeed,
 
-    roundTripPace,
     upPace,
     downPace,
 
-    laps: workout.laps.map(lap => ({ ...lap }))
+    laps,
+    actionSummary
   };
 }
 
@@ -603,14 +840,10 @@ function updateFinalPreview() {
   const stats = [
     ["총 운동시간", fmtDuration(result.duration, true)],
 
-    ["왕복 횟수", `${result.roundTrips}회`],
+    ["전체 구간 수", `${result.laps.length}개`],
 
-    ["상승 랩", `${result.upLaps}회`],
-    ["하강 랩", `${result.downLaps}회`],
-
-    ["왕복 페이스", result.roundTrips
-      ? `${fmtDuration(result.roundTripPace)}/왕복`
-      : "-"],
+    ["상승 구간", `${result.upLaps}회`],
+    ["하강 구간", `${result.downLaps}회`],
 
     ["상승 페이스", result.upLaps
       ? `${fmtDuration(result.upPace)}/회`
@@ -637,12 +870,32 @@ function updateFinalPreview() {
     ["하강 이동 속도", `${result.downSpeed.toFixed(1)}계단/분`]
   ];
 
-  $("finalStats").innerHTML = stats.map(([label, value]) => `
+  const summaryHTML = Object.entries(
+    result.actionSummary
+  ).map(([action, value]) => `
     <div class="final-stat">
-      <span>${label}</span>
-      <strong>${value}</strong>
+      <span>${escapeHTML(action)} 구간</span>
+      <strong>
+        ${value.count}회 · ${fmtDuration(value.duration, true)}
+      </strong>
     </div>
   `).join("");
+
+  $("finalStats").innerHTML = `
+    ${stats.map(([label, value]) => `
+      <div class="final-stat">
+        <span>${label}</span>
+        <strong>${value}</strong>
+      </div>
+    `).join("")}
+
+    <div class="final-stat">
+      <span>동작별 기록</span>
+      <strong>${Object.keys(result.actionSummary).length}종류</strong>
+    </div>
+
+    ${summaryHTML}
+  `;
 }
 
 [
@@ -672,9 +925,7 @@ $("cancelFinal").addEventListener("click", () => {
   $("pauseWorkout").hidden = true;
   $("pauseControls").hidden = false;
 
-  updateTimerDisplay();
-
-  showToast("측정 결과 입력을 취소했습니다. 운동을 재개할 수 있습니다.");
+  showToast("측정 결과 입력을 취소했습니다.");
 });
 
 
@@ -692,7 +943,7 @@ $("saveWorkout").addEventListener("click", () => {
     return;
   }
 
-  if (result.upLaps + result.downLaps === 0) {
+  if (result.laps.length === 0) {
     showToast("기록된 운동 구간이 없습니다.");
     return;
   }
@@ -720,7 +971,7 @@ $("saveWorkout").addEventListener("click", () => {
     floors: result.upFloors,
     height: result.upHeight,
 
-    // 신규 기록 필드
+    // 상승·하강 기록
     upSteps: result.upSteps,
     downSteps: result.downSteps,
     totalSteps: result.totalSteps,
@@ -736,7 +987,7 @@ $("saveWorkout").addEventListener("click", () => {
     downLaps: result.downLaps,
     roundTrips: result.roundTrips,
 
-    duration: Math.round(result.duration),
+    duration: result.duration,
 
     upDuration: result.upDuration,
     downDuration: result.downDuration,
@@ -745,13 +996,14 @@ $("saveWorkout").addEventListener("click", () => {
     upSpeed: result.upSpeed,
     downSpeed: result.downSpeed,
 
-    roundTripPace: result.roundTripPace,
     upPace: result.upPace,
     downPace: result.downPace,
 
-    firstDirection: workout.firstDirection,
-
+    // 새 구간별 기록
     laps: result.laps,
+
+    // 기존 첫 방향 필드 호환
+    firstDirection: null,
 
     intensity: $("intensity").value,
     memo: $("memo").value.trim()
@@ -778,10 +1030,14 @@ $("saveWorkout").addEventListener("click", () => {
 
 function resetWorkout() {
   stopTimerDisplay();
+  clearInterval(countdownInterval);
 
   workout = null;
 
+  pauseWorkoutMusic();
+
   $("setupPanel").hidden = false;
+  $("countdownPanel").hidden = true;
   $("timerPanel").hidden = true;
   $("finalPanel").hidden = true;
 
@@ -793,6 +1049,7 @@ function resetWorkout() {
   $("memo").value = "";
 
   $("lapList").innerHTML = "";
+
   $("timerDisplay").textContent = "00:00.0";
   $("currentLap").textContent = "운동 대기";
 }
@@ -818,7 +1075,10 @@ function streakInfo() {
   for (const day of days) {
     const date = new Date(day + "T12:00:00");
 
-    if (previous && (date - previous) / 86400000 === 1) {
+    if (
+      previous &&
+      (date - previous) / 86400000 === 1
+    ) {
       run++;
     } else {
       run = 1;
@@ -899,11 +1159,39 @@ function renderRecords() {
     );
 
   $("recordList").innerHTML = list.map(record => {
-    const upSteps = Number(record.upSteps ?? record.steps) || 0;
-    const downSteps = Number(record.downSteps) || 0;
-    const totalSteps = Number(record.totalSteps ?? upSteps + downSteps);
+    const upSteps =
+      Number(record.upSteps ?? record.steps) || 0;
 
-    const upHeight = Number(record.upHeight ?? record.height) || 0;
+    const downSteps =
+      Number(record.downSteps) || 0;
+
+    const totalSteps =
+      Number(record.totalSteps ?? upSteps + downSteps);
+
+    const upHeight =
+      Number(record.upHeight ?? record.height) || 0;
+
+    const laps = Array.isArray(record.laps)
+      ? record.laps
+      : [];
+
+    const lapHTML = laps.length
+      ? `
+        <div class="record-laps">
+          <strong>구간별 기록</strong>
+          ${laps.map(lap => `
+            <div class="lap-item">
+              <span>${lap.number}번</span>
+              <span>
+                ${escapeHTML(lap.location || (lap.direction === "up" ? "상승" : "하강"))}
+                ${lap.action ? " · " + escapeHTML(lap.action) : ""}
+              </span>
+              <strong>${fmtDuration(lap.duration, true)}</strong>
+            </div>
+          `).join("")}
+        </div>
+      `
+      : "";
 
     return `
       <article class="record-item">
@@ -961,6 +1249,8 @@ function renderRecords() {
 
         </div>
 
+        ${lapHTML}
+
         <p class="record-memo">
           ${escapeHTML(record.memo || "메모 없음")}
         </p>
@@ -1000,7 +1290,9 @@ function renderRecords() {
    ========================================================= */
 
 function editRecord(id) {
-  const record = records.find(item => Number(item.id) === id);
+  const record = records.find(
+    item => Number(item.id) === id
+  );
 
   if (!record) return;
 
@@ -1076,7 +1368,8 @@ function renderStats() {
   });
 
   $("monthMax").textContent =
-    Math.max(0, ...Object.values(daily)).toLocaleString("ko-KR");
+    Math.max(0, ...Object.values(daily))
+      .toLocaleString("ko-KR");
 
   $("allTotal").textContent =
     sum(records, "upSteps").toLocaleString("ko-KR");
@@ -1227,7 +1520,10 @@ $("todayDate").textContent =
 $("recordMonth").value =
   localISO(new Date()).slice(0, 7);
 
-$("recordMonth").addEventListener("change", renderRecords);
+$("recordMonth").addEventListener(
+  "change",
+  renderRecords
+);
 
 $("prevMonth").addEventListener("click", () => {
   statsDate.setMonth(statsDate.getMonth() - 1);
@@ -1283,5 +1579,8 @@ if (
    초기화
    ========================================================= */
 
-renderAll();
+$("workoutAudio").loop = $("musicRepeat").checked;
 
+updateCustomSegmentField();
+
+renderAll();
