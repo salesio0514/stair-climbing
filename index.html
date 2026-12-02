@@ -21,6 +21,7 @@
 
 <body>
 
+  <!-- 상단 헤더 -->
   <header class="topbar">
     <div class="brand-mark">S</div>
     <div>
@@ -31,7 +32,7 @@
 
   <main>
 
-    <!-- 홈 -->
+    <!-- ==================== 홈 ==================== -->
     <section id="home" class="page active" aria-labelledby="home-title">
 
       <h2 id="home-title" class="section-title">홈</h2>
@@ -41,12 +42,12 @@
         <div class="hero-label">누적 상승 높이</div>
 
         <div class="hero-number">
-          <span id="totalHeight">0</span>
+          <span id="totalHeight">000</span>
           <small>m</small>
         </div>
 
         <div class="hero-sub">
-          지금까지 <strong id="totalFloors">0</strong>층 상승
+          지금까지 <strong id="totalFloors">000</strong>층 상승
         </div>
 
         <div class="streak-row">
@@ -72,13 +73,13 @@
 
       <div class="metric-card">
         <div class="metric-number">
-          <span id="todaySteps">0</span>
+          <span id="todaySteps">000</span>
           <small>계단</small>
         </div>
         <p>오늘 상승 계단 수</p>
       </div>
 
-      <!-- 운동 관리 -->
+      <!-- 운동 시작 및 스톱워치 -->
       <section class="workout-card">
 
         <h3>운동 관리</h3>
@@ -87,39 +88,31 @@
         <div id="setupPanel">
 
           <p class="form-note">
-            운동 음악과 시작 카운트다운을 설정하십시오.
+            운동을 시작하기 전에 첫 측정 방향을 선택하십시오.
           </p>
 
-          <label class="full-label">
-            운동 음악 (MP3)
-            <input
-              id="musicFile"
-              type="file"
-              accept=".mp3,audio/mpeg"
-            >
-          </label>
+          <div class="direction-select">
 
-          <div class="music-controls">
             <label>
-              <input id="musicRepeat" type="checkbox" checked>
-              반복 재생
+              <input
+                type="radio"
+                name="firstDirection"
+                value="up"
+                checked
+              >
+              <span>상승 먼저</span>
             </label>
 
-            <audio
-              id="workoutAudio"
-              controls
-              preload="metadata"
-            ></audio>
-          </div>
+            <label>
+              <input
+                type="radio"
+                name="firstDirection"
+                value="down"
+              >
+              <span>하강 먼저</span>
+            </label>
 
-          <label class="full-label">
-            시작 카운트다운
-            <select id="countdownSeconds">
-              <option value="3" selected>3초</option>
-              <option value="5">5초</option>
-              <option value="10">10초</option>
-            </select>
-          </label>
+          </div>
 
           <button
             id="startWorkout"
@@ -131,24 +124,7 @@
 
         </div>
 
-        <!-- 카운트다운 -->
-        <div id="countdownPanel" hidden>
-
-          <div id="countdownDisplay" class="timer-display">3</div>
-
-          <p>운동을 시작합니다.</p>
-
-          <button
-            id="cancelCountdown"
-            class="secondary-button"
-            type="button"
-          >
-            취소
-          </button>
-
-        </div>
-
-        <!-- 운동 진행 -->
+        <!-- 스톱워치 -->
         <div id="timerPanel" hidden>
 
           <div class="timer-display" id="timerDisplay">
@@ -156,46 +132,8 @@
           </div>
 
           <div class="current-lap" id="currentLap">
-            운동 구간을 선택하십시오.
+            상승 1회 대기
           </div>
-
-          <div class="field-grid two">
-
-            <label>
-              운동 장소
-              <select id="segmentLocation">
-                <option value="복도계단">복도계단</option>
-                <option value="중앙계단">중앙계단</option>
-                <option value="하단계단">하단계단</option>
-                <option value="복도">복도</option>
-                <option value="기타">기타</option>
-              </select>
-            </label>
-
-            <label>
-              운동 동작
-              <select id="segmentAction">
-                <option value="상승">상승</option>
-                <option value="하강">하강</option>
-                <option value="달리기">달리기</option>
-                <option value="점프">점프</option>
-                <option value="걷기">걷기</option>
-                <option value="휴식">휴식</option>
-                <option value="기타">기타</option>
-              </select>
-            </label>
-
-          </div>
-
-          <label id="customSegmentLabel" hidden>
-            직접 입력
-            <input
-              id="customSegmentName"
-              type="text"
-              maxlength="30"
-              placeholder="운동 장소 또는 동작 입력"
-            >
-          </label>
 
           <div class="lap-buttons">
 
@@ -204,7 +142,7 @@
               class="primary-button"
               type="button"
             >
-              랩 기록 및 다음 구간
+              상승 1회 랩 기록
             </button>
 
             <button
@@ -217,6 +155,7 @@
 
           </div>
 
+          <!-- 정지 상태 -->
           <div id="pauseControls" hidden>
 
             <button
@@ -237,9 +176,13 @@
 
           </div>
 
+          <!-- 랩 기록 -->
           <div class="lap-list">
-            <h4>구간별 랩 기록</h4>
+
+            <h4>랩 기록</h4>
+
             <div id="lapList"></div>
+
           </div>
 
         </div>
@@ -250,7 +193,7 @@
           <h3>최종 설정</h3>
 
           <p class="form-note">
-            운동 기록을 저장하기 전에 세부 정보를 확인하십시오.
+            운동을 마친 뒤 운동 구간과 세부 정보를 입력하십시오.
           </p>
 
           <div class="field-grid two">
@@ -328,6 +271,7 @@
             ></textarea>
           </label>
 
+          <!-- 최종 통계 -->
           <div class="section-heading">
             <h3>최종 통계 미리보기</h3>
           </div>
@@ -354,7 +298,7 @@
 
       </section>
 
-      <!-- 트레이닝 안내 -->
+      <!-- 쇼트트랙 트레이닝 안내 -->
       <section class="panel training-guide">
 
         <h3>트레이닝 안내</h3>
@@ -383,7 +327,8 @@
 
     </section>
 
-    <!-- 기록 -->
+
+    <!-- ==================== 기록 ==================== -->
     <section
       id="records"
       class="page"
@@ -418,7 +363,8 @@
 
     </section>
 
-    <!-- 통계 -->
+
+    <!-- ==================== 통계 ==================== -->
     <section
       id="stats"
       class="page"
@@ -427,40 +373,47 @@
 
       <h2 id="stats-title" class="section-title">운동 통계</h2>
 
+      <!-- 월별 이동 -->
       <div class="month-nav">
 
-        <button id="prevMonth" aria-label="이전 달">‹</button>
+        <button id="prevMonth" aria-label="이전 달">
+          ‹
+        </button>
 
         <h3 id="statsMonth">0000년 00월</h3>
 
-        <button id="nextMonth" aria-label="다음 달">›</button>
+        <button id="nextMonth" aria-label="다음 달">
+          ›
+        </button>
 
       </div>
 
+      <!-- 월간 통계 -->
       <div class="stats-grid">
 
         <div class="stat-card">
           <span>월간 상승 계단</span>
-          <strong id="monthTotal">0</strong>
+          <strong id="monthTotal">000</strong>
         </div>
 
         <div class="stat-card">
           <span>운동일 평균</span>
-          <strong id="dailyAverage">0.0</strong>
+          <strong id="dailyAverage">000.0</strong>
         </div>
 
         <div class="stat-card">
           <span>일일 최대</span>
-          <strong id="monthMax">0</strong>
+          <strong id="monthMax">000</strong>
         </div>
 
         <div class="stat-card">
           <span>누적 상승 계단</span>
-          <strong id="allTotal">0</strong>
+          <strong id="allTotal">000</strong>
         </div>
 
       </div>
 
+      <!-- 활동 요약 -->
       <div class="panel">
 
         <div class="panel-heading">
@@ -481,6 +434,7 @@
 
       </div>
 
+      <!-- 요일별 평균 -->
       <div class="panel">
 
         <h3>요일별 평균</h3>
@@ -489,6 +443,7 @@
 
       </div>
 
+      <!-- 누적 현황 -->
       <div class="panel">
 
         <h3>누적 운동 현황</h3>
@@ -514,43 +469,44 @@
 
   </main>
 
-  <!-- 하단 탭 -->
-  <nav class="tabbar" aria-label="주요 메뉴">
 
-    <button class="tab active" data-tab="home" aria-label="홈">
-      <span class="tab-icon">
-        <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M5 29L32 7L59 29" stroke="#1769D2" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-          <path d="M11 25V53C11 56 13 58 16 58H26V39H38V58H48C51 58 53 56 53 53V25" stroke="#1769D2" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-      </span>
-      <span>홈</span>
-    </button>
+  <!-- ==================== 하단 탭 ==================== -->
 
-    <button class="tab" data-tab="records" aria-label="기록">
-      <span class="tab-icon">
-        <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M39 8H15C12 8 10 10 10 13V52C10 55 12 57 15 57H37" stroke="#1769D2" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-          <path d="M39 8V20H51" stroke="#1769D2" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-          <path d="M39 8L51 20" stroke="#1769D2" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-          <path d="M35 45L51 29L59 37L43 53L33 56L35 45Z" stroke="#1769D2" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-      </span>
-      <span>기록</span>
-    </button>
+<nav class="tabbar" aria-label="주요 메뉴">
+  <button class="tab active" data-tab="home" aria-label="홈">
+    <span class="tab-icon">
+      <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M5 29L32 7L59 29" stroke="#1769D2" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M11 25V53C11 56 13 58 16 58H26V39H38V58H48C51 58 53 56 53 53V25" stroke="#1769D2" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </span>
+    <span>홈</span>
+  </button>
 
-    <button class="tab" data-tab="stats" aria-label="통계">
-      <span class="tab-icon">
-        <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <rect x="7" y="37" width="12" height="21" rx="2" stroke="#1769D2" stroke-width="5"/>
-          <rect x="27" y="23" width="12" height="35" rx="2" stroke="#1769D2" stroke-width="5"/>
-          <rect x="47" y="7" width="12" height="51" rx="2" stroke="#1769D2" stroke-width="5"/>
-        </svg>
-      </span>
-      <span>통계</span>
-    </button>
+  <button class="tab" data-tab="records" aria-label="기록">
+    <span class="tab-icon">
+      <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M39 8H15C12 8 10 10 10 13V52C10 55 12 57 15 57H37" stroke="#1769D2" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M39 8V20H51" stroke="#1769D2" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M39 8L51 20" stroke="#1769D2" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M35 45L51 29L59 37L43 53L33 56L35 45Z" stroke="#1769D2" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </span>
+    <span>기록</span>
+  </button>
 
-  </nav>
+  <button class="tab" data-tab="stats" aria-label="통계">
+    <span class="tab-icon">
+      <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="7" y="37" width="12" height="21" rx="2" stroke="#1769D2" stroke-width="5"/>
+        <rect x="27" y="23" width="12" height="35" rx="2" stroke="#1769D2" stroke-width="5"/>
+        <rect x="47" y="7" width="12" height="51" rx="2" stroke="#1769D2" stroke-width="5"/>
+      </svg>
+    </span>
+    <span>통계</span>
+  </button>
+</nav>
+
 
   <!-- 알림 -->
   <div
@@ -560,6 +516,8 @@
     aria-live="polite"
   ></div>
 
+
+  <!-- JavaScript -->
   <script src="./script.js"></script>
 
 </body>
