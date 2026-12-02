@@ -84,47 +84,95 @@
 
         <h3>운동 관리</h3>
 
-        <!-- 사전 설정 -->
-        <div id="setupPanel">
+<!-- 사전 설정 -->
 
-          <p class="form-note">
-            운동을 시작하기 전에 첫 측정 방향을 선택하십시오.
-          </p>
+<div id="setupPanel">
 
-          <div class="direction-select">
+  <p class="form-note">
 
-            <label>
-              <input
-                type="radio"
-                name="firstDirection"
-                value="up"
-                checked
-              >
-              <span>상승 먼저</span>
-            </label>
+    운동에 사용할 음악과 카운트다운을 설정하십시오.
 
-            <label>
-              <input
-                type="radio"
-                name="firstDirection"
-                value="down"
-              >
-              <span>하강 먼저</span>
-            </label>
+  </p>
 
-          </div>
+  <label class="full-label">
 
-          <button
-            id="startWorkout"
-            class="primary-button"
-            type="button"
-          >
-            운동 시작
-          </button>
+    운동 음악 (MP3)
 
-        </div>
+    <input
 
-        <!-- 스톱워치 -->
+      id="musicFile"
+
+      type="file"
+
+      accept="audio/mpeg,audio/mp3,.mp3"
+
+    >
+
+  </label>
+
+  <div class="music-controls">
+
+    <label>
+
+      <input id="musicRepeat" type="checkbox" checked>
+
+      반복 재생
+
+    </label>
+
+    <audio id="workoutAudio" controls preload="metadata"></audio>
+
+  </div>
+
+  <label class="full-label">
+
+    시작 카운트다운
+
+    <select id="countdownSeconds">
+
+      <option value="3" selected>3초</option>
+
+      <option value="5">5초</option>
+
+      <option value="10">10초</option>
+
+    </select>
+
+  </label>
+
+  <button
+
+    id="startWorkout"
+
+    class="primary-button"
+
+    type="button"
+
+  >
+
+    운동 시작
+
+  </button>
+
+</div>
+
+<!-- 카운트다운 -->
+
+<div id="countdownPanel" hidden>
+
+  <div id="countdownDisplay" class="timer-display">3</div>
+
+  <p>운동을 시작합니다.</p>
+
+  <button id="cancelCountdown" class="secondary-button" type="button">
+
+    취소
+
+  </button>
+
+</div>
+
+<!-- 스톱워치 -->
         <div id="timerPanel" hidden>
 
           <div class="timer-display" id="timerDisplay">
